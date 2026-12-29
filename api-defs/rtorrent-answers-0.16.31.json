@@ -1,0 +1,2540 @@
+{
+  "cat": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "choke_group.down.heuristics": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "choke_group.down.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.down.max.unlimited": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.down.queued": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.down.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.down.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.down.unchoked": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.general.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.index_of": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.list": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "choke_group.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.tracker.mode": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "choke_group.up.heuristics": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "choke_group.up.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.up.max.unlimited": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.up.queued": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.up.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.up.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "choke_group.up.unchoked": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "convert.date": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.elapsed_time": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.gm_date": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.gm_time": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.kb": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.mb": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.throttle": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.time": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "convert.xb": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.accepting_seeders": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.base_filename": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.base64_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.hex": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.or_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_filename.or_base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.base64_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.hex": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.or_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.or_base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.base_path.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.bitfield": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.bytes_done": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.chunk_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.chunks_hashed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.chunks_seen": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.complete": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.completed_bytes": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.completed_chunks": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.connection_current": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.connection_leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.connection_seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.creation_date": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.custom": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.custom.items": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "d.custom.keys": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "d.custom1": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.custom2": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.custom3": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.custom4": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.custom5": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.directory": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.directory.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.directory.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.directory_base": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.down.choke_heuristics": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.down.choke_heuristics.leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.down.choke_heuristics.seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.down.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.down.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.downloads_max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.downloads_min": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.free_diskspace": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.group": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.group.name": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.hash": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.hashing": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.hashing_failed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.ignore_commands": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_active": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_hash_checked": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_hash_checking": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_meta": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_multi_file": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_not_partially_done": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_open": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_partially_done": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_pex_active": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.is_private": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.left_bytes": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.load_date": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.loaded_file": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.loaded_file.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.loaded_file.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.local_id": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.local_id_html": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.max_file_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.max_size_pex": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.message": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.multicall2": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "array"
+      ],
+      "items": {
+        "any": true
+      }
+    }
+  },
+  "d.name": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.base64_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.hex": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.or_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.name.or_base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.peer_exchange": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_accounted": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_complete": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_connected": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_min": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.peers_not_connected": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.priority": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.priority_str": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.ratio": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.size_bytes": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.size_chunks": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.size_files": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.size_pex": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.skip.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.skip.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.state": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.state_changed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.state_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.throttle_name": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.tied_to_file": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.tied_to_file.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.tied_to_file.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.timestamp.finished": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.timestamp.finished.or_zero": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.timestamp.started": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.timestamp.started.or_zero": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker.has_active": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker.has_active_not_scrape": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker.has_usable": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker_focus": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker_numwant": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.tracker_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.up.choke_heuristics": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.up.choke_heuristics.leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.up.choke_heuristics.seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "d.up.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.up.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.uploads_max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.uploads_min": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.views": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "d.views.has": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "d.wanted_chunks": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "dht.override_port": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "dht.port": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "dht.statistics": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "directory.default": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "directory.default.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "directory.default.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.completed_chunks": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.frozen_path": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.hex": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.or_as_binary": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.or_base64": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.frozen_path.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.is_create_queued": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.is_created": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.is_open": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.is_resize_queued": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.last_touched": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.match_depth_next": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.match_depth_prev": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.multicall": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "array"
+      ],
+      "items": {
+        "any": true
+      }
+    }
+  },
+  "f.offset": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.path": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "f.path_components": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.as_binary": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.base64": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.base64_as_binary": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.hex": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.or_as_binary": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_components.or_base64": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "f.path_depth": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.prioritize_first": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.prioritize_last": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.priority": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.range_first": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.range_second": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.size_bytes": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "f.size_chunks": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "false": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "file.prioritize_toc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "file.prioritize_toc.first": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "file.prioritize_toc.last": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "group.seeding.ratio.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "group.seeding.ratio.min": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "group.seeding.ratio.upload": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "group.seeding.view": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ipv4_filter.size_data": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "keys.layout": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "load.start_verbose": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "load.verbose": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "magnet.path": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "method.use_deprecated": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "method.use_intermediate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.bind_address": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.bind_address.ipv4": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.bind_address.ipv6": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.bind_device.ipv4": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.bind_device.ipv6": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.block.ipv4": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.block.ipv4in6": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.block.ipv6": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.block.outgoing": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.cacert": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.http.capath": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.http.current_open": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.dns_cache_timeout": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.max_cache_connections": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.max_host_connections": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.max_total_connections": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.proxy_address": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.http.ssl_verify_host": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.http.ssl_verify_peer": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.listen.backlog": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.listen.port": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.listen.port.random": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.listen.port.range": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.local_address": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.local_address.ipv4": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.local_address.ipv6": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.local_port": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.local_port.ipv4": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.local_port.ipv6": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.max_open_files": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.max_open_sockets": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.open_files": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.open_sockets": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.prefer.ipv6": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.proxy.global": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.proxy.http": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "network.receive_buffer.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.rpc.use_jsonrpc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.rpc.use_xmlrpc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.scgi.dont_route": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.scgi.gzip.min_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.scgi.use_gzip": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.send_buffer.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.total_handshakes": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "network.xmlrpc.size_limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.address": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "p.banned": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.client_version": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "p.completed_percent": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.down_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.down_total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.id": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "p.id_html": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "p.is_encrypted": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.is_incoming": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.is_obfuscated": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.is_preferred": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.is_snubbed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.is_unwanted": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.multicall": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "array"
+      ],
+      "items": {
+        "any": true
+      }
+    }
+  },
+  "p.options_str": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "p.peer_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.peer_total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.port": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.snubbed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.up_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "p.up_total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.hash.on_completion": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.hash.queue_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.memory.block_count": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.memory.current": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.memory.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.memory.sync_queue": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.preload.min_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.preload.min_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.preload.type": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.stats.total_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.stats_not_preloaded": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.stats_preloaded": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.sync.always_safe": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.sync.queue_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.sync.safe_free_diskspace": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.sync.timeout": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "pieces.sync.timeout_safe": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "protocol.choke_heuristics.down.leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.choke_heuristics.down.seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.choke_heuristics.up.leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.choke_heuristics.up.seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.connection.leech": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.connection.seed": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "protocol.pex": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ratio.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ratio.min": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ratio.upload": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "scheduler.max_active": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "session.name": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "session.on_completion": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "session.path": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "session.path.realpath.or_empty": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "session.path.realpath.or_throw": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "session.umask": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "session.use_lock": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "strings.choke_heuristics": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.choke_heuristics.download": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.choke_heuristics.upload": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.connection_type": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.encryption": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "strings.encryption.handshake": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.encryption.stream": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.ip_filter": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.ip_tos": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.log_group": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.tracker_event": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "strings.tracker_mode": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "system.api_version": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.client_version": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.cwd": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.daemon": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.env": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.file.allocate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.file.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.file.split_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.file.split_suffix": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.file_name.allow_legacy_utf8": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.file_name.replace_slash": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.file_status_cache.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.advise_random": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.advise_random.hashing": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.close_idle": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.closed_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.failed_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.opened_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.files.session.fdatasync": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.hostname": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.library_version": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "system.listMethods": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "system.pid": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.available_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.max_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.max_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.min_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.min_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.files.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.generic.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.generic.min_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.generic.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.max_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.max_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.min_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.min_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.http.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.max_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.max_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.min_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.min_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.internal.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.reserved_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.max_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.max_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.max_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.min_alloc": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.min_alloc.limit": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.rpc.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.sockets.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.time": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.time_seconds": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.time_usec": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "system.torrent_name.use_sanitized": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.activity_time_last": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.activity_time_next": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.can_scrape": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.error_message": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "t.failed_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.failed_time_last": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.failed_time_next": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.group": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.id": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "t.is_busy": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.is_enabled": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.is_extra_tracker": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.is_open": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.is_scrapable": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.is_usable": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.latest_event": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.latest_new_peers": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.latest_sum_peers": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.min_interval": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.multicall": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "array"
+      ],
+      "items": {
+        "any": true
+      }
+    }
+  },
+  "t.normal_interval": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.scrape_complete": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.scrape_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.scrape_downloaded": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.scrape_incomplete": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.scrape_time_last": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.success_counter": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.success_time_last": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.success_time_next": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.type": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "t.url": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "t.warning_message": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "throttle.down.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.down.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_down.max_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_down.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_down.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_up.max_rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_up.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.global_up.total": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_downloads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_downloads.div": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_downloads.div._val": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_downloads.global": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_downloads.global._val": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_peers.normal": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_peers.seed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_unchoked_downloads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_unchoked_uploads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_uploads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_uploads.div": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_uploads.div._val": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_uploads.global": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.max_uploads.global._val": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.min_downloads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.min_peers.normal": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.min_peers.seed": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.min_uploads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.unchoked_downloads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.unchoked_uploads": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.up.max": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "throttle.up.rate": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "trackers.delay_scrape": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "trackers.numwant": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "trackers.use_udp": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.color.alarm": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.complete": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.even": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.focus": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.footer": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.incomplete": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.info": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.label": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.leeching": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.odd": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.queued": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.seeding": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.stopped": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.color.title": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.current_view": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.focus.page_size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.input.history.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.keymap.style": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "ui.throttle.global.step.large": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.throttle.global.step.medium": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.throttle.global.step.small": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "ui.torrent_list.layout": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "view.filter.temp.excluded": {
+    "kinds": [
+      "string"
+    ]
+  },
+  "view.filter.temp.log": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "view.list": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "view.size": {
+    "kinds": [
+      "integer"
+    ]
+  },
+  "view.size_not_visible": {
+    "kinds": [
+      "integer"
+    ]
+  }
+}

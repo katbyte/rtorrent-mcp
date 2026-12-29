@@ -1,0 +1,28 @@
+# Default always-on deployment: runs the released image from ghcr.io and serves MCP over HTTP.
+# To run a local build instead: make docker, then set image: rtorrent-mcp (or add build: .).
+# Secrets (RTORRENT_PASSWORD, RTORRENT_AUTH_TOKEN) come from a gitignored .env next to this file,
+# see .env.example. Then register it in Claude Code:
+#   claude mcp add --transport http rtorrent http://<host>:8080/mcp \
+#     --header "Authorization: Bearer <RTORRENT_AUTH_TOKEN>"
+
+services:
+  rtorrent-mcp:
+    image: ghcr.io/katbyte/rtorrent-mcp:latest
+    container_name: rtorrent-mcp
+    restart: always
+    logging:
+      options:
+        max-size: 100m
+        max-file: "1"
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      # the web server in front of rTorrent, as ruTorrent and Flood reach it; or its own SCGI port, scgi://seedbox.example.net:5000
+      - "RTORRENT_SERVER=https://seedbox.example.net/RPC2"
+      - "RTORRENT_LISTEN=:8080"
+      - "RTORRENT_LOG=INFO"
+      # - "RTORRENT_TOOLSETS=all"          # every tool; default core
+      # - "RTORRENT_ENABLE_WRITE=true"     # register the tools that change rTorrent; without it every tool only reads
+      # - "RTORRENT_ENABLE_DELETE=true"    # and the tools that delete; needs RTORRENT_ENABLE_WRITE too

@@ -1,0 +1,31 @@
+# The test rTorrent's settings: no screen, nothing reached for outside the container, and calls taken on 5000 from anywhere, which only
+# the container's own network and the port the test publishes on 127.0.0.1 can reach.
+system.daemon.set = true
+directory.default.set = /data
+session.path.set = /session
+
+network.scgi.open_port = 0.0.0.0:5000
+network.xmlrpc.size_limit.set = 16M
+
+# nobody to download from: no DHT, no peer exchange, one fixed port
+dht.mode.set = disable
+protocol.pex.set = no
+trackers.use_udp.set = no
+network.listen.port.range.set = 50000-50000
+network.listen.port.random.set = 0
+
+# the view every made-up download is put in
+view.add = fixtures
+
+# limits high enough never to slow a test, so that reading them reads a number
+throttle.global_down.max_rate.set_kb = 102400
+throttle.global_up.max_rate.set_kb = 102400
+throttle.max_downloads.global.set = 100
+throttle.max_uploads.global.set = 100
+
+# a second choke group, for the commands that look one up by name
+choke_group.insert = fixtures
+
+# a named throttle, for the commands that read one by name: in KB, high enough never to slow a test
+throttle.down = fixtures,102400
+throttle.up = fixtures,102400

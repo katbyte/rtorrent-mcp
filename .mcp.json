@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rtorrent": {
+      "command": "rtorrent-mcp",
+      "args": ["serve"]
+    }
+  }
+}

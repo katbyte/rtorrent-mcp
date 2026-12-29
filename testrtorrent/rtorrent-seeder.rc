@@ -1,0 +1,13 @@
+# The seeder furnish.sh starts beside the test rTorrent: it seeds echo.torrent on port 50001, slowly, and takes no calls.
+system.daemon.set = true
+directory.default.set = /data/seeder
+session.path.set = /session-seeder
+
+dht.mode.set = disable
+protocol.pex.set = no
+trackers.use_udp.set = no
+network.listen.port.range.set = 50001-50001
+network.listen.port.random.set = 0
+throttle.global_up.max_rate.set_kb = 4
+
+load.start_verbose = /fixtures/echo.torrent

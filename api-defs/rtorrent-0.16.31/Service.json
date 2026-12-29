@@ -1,0 +1,11 @@
+{
+  "Name": "rtorrent",
+  "Package": "rtorrent",
+  "Title": "rtorrent",
+  "ApiVersion": "0.16.31",
+  "Source": "api-defs/rtorrent-methods-0.16.31.json",
+  "Auth": "",
+  "Workarounds": [
+    "rtorrent-legacy-names"
+  ]
+}
