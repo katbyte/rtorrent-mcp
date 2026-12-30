@@ -78,6 +78,8 @@ type Server struct {
 	// known are the commands rTorrent offers, from the generated client, which the stand-in takes no others than; reads those that change nothing
 	known map[string]bool
 	reads map[string]bool
+	// gone are the commands this stand-in is without, as an older rTorrent is
+	gone map[string]bool
 	// downloads are the made-up downloads, and views the views that hold none of them (downloads.go)
 	downloads []Download
 	views     []string
@@ -155,6 +157,25 @@ func (s *Server) Handle(method string, h Handler) {
 		s.t.Errorf("rtorrenttest: %s is no command rTorrent offers over RPC", method)
 	}
 	s.handlers[method] = h
+}
+
+// Without has the stand-in offer none of the commands named, as an rTorrent older than the client was made for does: one asked on its own is
+// refused as not defined, and one asked within a multicall as a command that does not exist.
+func (s *Server) Without(methods ...string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.gone == nil {
+		s.gone = map[string]bool{}
+	}
+	for _, m := range methods {
+		s.gone[m] = true
+	}
+}
+
+// NoSuchCommand is how rTorrent refuses a multicall that names a command it does not have.
+func NoSuchCommand(method string) *Fault {
+	return &Fault{Code: -500, Message: `Command "` + method + `" does not exist.`}
 }
 
 // Safe marks the commands a caller that asked to be treated as untrusted may run, as rTorrent marks the ones it lets one run.
@@ -321,7 +342,7 @@ func (s *Server) run(method string, params []any, how Call) (any, error) {
 	how.Method, how.Params = method, params
 	s.calls = append(s.calls, how)
 	h, handled := s.handlers[method]
-	known, safe := s.known[method], s.safe[method]
+	known, safe := s.known[method] && !s.gone[method], s.safe[method]
 	s.mu.Unlock()
 
 	switch {

@@ -32,6 +32,8 @@ RUN apk add --no-cache libcurl libstdc++ ncurses-libs zlib nginx mktorrent opens
 
 COPY --from=build /out/usr/ /usr/
 COPY rtorrent.rc rtorrent-seeder.rc /etc/
+# an older release names the port settings as they were once named
+RUN grep -q 'network.listen.port.range.set' /usr/bin/rtorrent || sed -i -e 's/network\.listen\.port\.range\.set/network.port_range.set/' -e 's/network\.listen\.port\.random\.set = 0/network.port_random.set = no/' /etc/rtorrent.rc /etc/rtorrent-seeder.rc
 COPY nginx.conf /etc/nginx/http.d/default.conf
 COPY start.sh furnish.sh /usr/local/bin/
 

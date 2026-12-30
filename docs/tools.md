@@ -1,6 +1,6 @@
 # Tools
 
-rtorrent-mcp has 45 tools: 19 that read, 23 that write and 3 that delete. Each is named for what it acts on, then what it does: `download_list`, `server_info`.
+rtorrent-mcp has 48 tools: 21 that read, 23 that write and 4 that delete. Each is named for what it acts on, then what it does: `download_list`, `server_info`.
 
 A session only reads until it is told it may do more. Tools that write load with `--enable-write`, and tools that delete only with `--enable-delete` as well. `--ask` beside them has each call of one wait for the person at the client to say yes. A delete still removes nothing without `confirm: true`, and answers what would go. Every write takes `dry_run`.
 
@@ -8,22 +8,22 @@ A session only reads until it is told it may do more. Tools that write load with
 
 ## Toolsets
 
-**The default is `core` and `audit`: 12 tools that read, about 1,700 tokens.** Every tool's description takes room in a client's context before anyone asks a question, so `--toolsets` loads only the sets a session needs, and `core` always comes along.
+**The default is `core` and `audit`: 14 tools that read, about 2,400 tokens.** Every tool's description takes room in a client's context before anyone asks a question, so `--toolsets` loads only the sets a session needs, and `core` always comes along.
 
 | toolset | tools | with core | ~tokens with core |
 |---|---|---|---|
 | [`core`](#core) | 5 | 5 | 700 |
-| [`audit`](#audit) | 7 | 12 | 1,700 |
-| [`downloads`](#downloads) | 10 | 15 | 2,800 |
+| [`audit`](#audit) | 9 | 14 | 2,400 |
+| [`downloads`](#downloads) | 11 | 16 | 3,200 |
 | [`trackers`](#trackers) | 8 | 13 | 2,100 |
 | [`settings`](#settings) | 7 | 12 | 1,900 |
 | [`automation`](#automation) | 5 | 10 | 1,800 |
 | [`commands`](#commands) | 3 | 8 | 1,300 |
-| `all` | 45 | 45 | 8,100 |
+| `all` | 48 | 48 | 9,100 |
 
 Tokens are what the model sees: each tool's name, description and inputs, measured over a real `tools/list` at four bytes a token, with every tool in the set loaded. A session that only reads loads fewer.
 
-`--toolsets` also takes a family, every tool whose name starts with it: `audit`, `command`, `download`, `event`, `file`, `ipfilter`, `label`, `peer`, `ratio`, `schedule`, `server`, `session`, `setting`, `throttle`, `tracker`, `view`. `--allow-tools` adds single tools by name and `--deny-tools` takes them away.
+`--toolsets` also takes a family, every tool whose name starts with it: `audit`, `command`, `download`, `event`, `file`, `ipfilter`, `label`, `orphan`, `peer`, `ratio`, `schedule`, `server`, `session`, `setting`, `throttle`, `tracker`, `view`. `--allow-tools` adds single tools by name and `--deny-tools` takes them away.
 
 ## core
 
@@ -40,11 +40,13 @@ Tokens are what the model sees: each tool's name, description and inputs, measur
 | tool | needs | what it does |
 |---|---|---|
 | `audit_all` | nothing | Run every audit at its usual limits and say what is wrong with rTorrent's downloads, the gravest first: each finding names the audit that found it, and each audit is counted by severity. |
-| `audit_downloads` | nothing | Find downloads that cannot get on: data rTorrent found missing or not matching its torrent, one with nothing to fetch from or no peer with all of it, and those left stopped or paused part way. |
+| `audit_downloads` | nothing | Find downloads that cannot get on: data rTorrent found missing or not matching its torrent, one with nothing to fetch from or no peer with all of it, a magnet link whose torrent has not come, those left stopped or paused part way, and those started stuck_days ago or more with nothing coming in, the magnet links whose torrents never came among them. |
 | `audit_trackers` | nothing | Find started downloads their trackers do not serve: a tracker that no longer knows the torrent, as when it was removed there, every tracker failing, or none to ask. |
 | `audit_space` | nothing | Find where the downloads still fetching will not fit, one by one and together, and where little space is left, by the free space rTorrent sees where each is kept. |
 | `audit_seeding` | nothing | Find complete downloads not seeding at a ratio below 1, which a private tracker may hold against you, and those seeding that have sent nothing in idle_days, whose space download_remove would free. |
 | `audit_paths` | nothing | Find downloads whose data meets another's: two kept at one place with different sizes, which write over each other, and one kept inside another's folder, whose data goes when that one is removed with delete_data. |
+| `audit_orphans` | nothing | Find what is on disk where downloads are fetched to that no download rTorrent holds owns, with its size, as a download removed part way leaves (no_download); and downloads with data fetched that is not where rTorrent keeps it. |
+| `audit_duplicates` | nothing | Find downloads that look to be of one thing, going by their names: two releases of one film or one episode, as when it was added more than once. |
 | `audit_settings` | nothing | Find what in rTorrent's settings, and in how this server reaches it, puts downloads or its machine at risk: no session folder, a download's data not checked or its state not saved when it finishes, no download folder, and rTorrent's own port or plain http open across the network. |
 
 ## downloads
@@ -60,6 +62,7 @@ Tokens are what the model sees: each tool's name, description and inputs, measur
 | `download_edit` | `--enable-write` | Change downloads: their label, priority, throttle, the views they are in, and what other programs keep on them. |
 | `download_move` | `--enable-write` | Move downloads' data to another folder on rTorrent's machine, and have rTorrent use it there: each is stopped, moved, and started again if it was going. |
 | `download_remove` | `--enable-delete` | Remove downloads from rTorrent, and with delete_data their data from its machine too, which cannot be undone; without it the data is left where it is. |
+| `orphan_remove` | `--enable-delete` | Delete files and folders that no download owns from rTorrent's machine, which cannot be undone: only what audit_orphans finds, by the paths it names, and nothing a download keeps. |
 | `file_edit` | `--enable-write` | Choose which of a download's files are fetched, and which first: off stops fetching a file, high fetches it before the rest. |
 
 ## trackers

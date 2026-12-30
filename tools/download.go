@@ -15,7 +15,8 @@ import (
 // download is a download as the tools answer one.
 type download struct {
 	Hash        string  `json:"hash"               jsonschema:"the download's info hash, which every other tool takes"`
-	Name        string  `json:"name"               jsonschema:"its name: the file, or the folder of its files"`
+	Name        string  `json:"name"               jsonschema:"its name: the file, or the folder of its files; for a magnet, the name its link gives, or its hash and .meta when the link gives none"`
+	Magnet      bool    `json:"magnet,omitempty"   jsonschema:"whether it is a magnet link whose torrent has not come: it has no files or size yet, and fetches nothing until a peer gives it the torrent"`
 	State       string  `json:"state"              jsonschema:"downloading, seeding, paused, stopped or checking (its data against what the torrent says)"`
 	Complete    bool    `json:"complete"           jsonschema:"whether every file it is to fetch is here"`
 	SizeBytes   int64   `json:"size_bytes"         jsonschema:"the size of what it fetches"`
@@ -25,7 +26,7 @@ type download struct {
 	UpRate      int64   `json:"up_rate"            jsonschema:"bytes a second going out now"`
 	UpTotal     int64   `json:"uploaded_bytes"     jsonschema:"bytes sent to peers since rTorrent loaded it"`
 	Ratio       float64 `json:"ratio"              jsonschema:"what was sent over what was fetched"`
-	Label       string  `json:"label,omitempty"    jsonschema:"its label, which ruTorrent and most other tools keep where rTorrent's custom1 is"`
+	Label       string  `json:"label"              jsonschema:"its label, which ruTorrent and most other tools keep where rTorrent's custom1 is; empty for none"`
 	Directory   string  `json:"directory"          jsonschema:"the folder its data is in"`
 	Peers       int64   `json:"peers_connected"    jsonschema:"how many peers it is connected to"`
 	Seeders     int64   `json:"seeders_connected"  jsonschema:"how many of those have all of it"`
@@ -74,6 +75,7 @@ var downloadFields = []downloadField{
 	{"d.timestamp.started", func(d *download, _ *rawDownload, v any) { d.Started = when(number(v)) }},
 	{"d.timestamp.finished", func(d *download, _ *rawDownload, v any) { d.Finished = when(number(v)) }},
 	{"d.creation_date", func(d *download, _ *rawDownload, v any) { d.Created = when(number(v)) }},
+	{"d.is_meta", func(d *download, _ *rawDownload, v any) { d.Magnet = number(v) != 0 }},
 }
 
 // priorities are rTorrent's priorities of a download by number.
@@ -106,6 +108,27 @@ func downloadOf(answers []any) download {
 // states are the states a download is in, as the tools say them.
 var states = []string{"downloading", "seeding", "paused", "stopped", "checking"}
 
+// nameMagnets gives each download that is still a magnet link the name its link carries, in place of the hash rTorrent calls it by.
+func (r *registry) nameMagnets(ctx context.Context, all []download) {
+	var hashes []string
+	for _, d := range all {
+		if d.Magnet {
+			hashes = append(hashes, d.Hash)
+		}
+	}
+	if len(hashes) == 0 {
+		return
+	}
+
+	// one whose link could not be read keeps the name rTorrent gives it
+	names, _ := r.magnetNames(ctx, hashes)
+	for i, d := range all {
+		if name := names[d.Hash]; d.Magnet && name != "" {
+			all[i].Name = name
+		}
+	}
+}
+
 // listed is every download in a view, as download_list answers one, by name.
 func (r *registry) listed(ctx context.Context, view string) ([]download, error) {
 	args := make([]any, 0, 1+len(downloadFields))
@@ -126,6 +149,7 @@ func (r *registry) listed(ctx context.Context, view string) ([]download, error) 
 	for _, row := range got.Answer {
 		all = append(all, downloadOf(row))
 	}
+	r.nameMagnets(ctx, all)
 	slices.SortFunc(all, func(a, b download) int {
 		return cmp.Or(strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), strings.Compare(a.Hash, b.Hash))
 	})
@@ -231,17 +255,28 @@ func registerDownloadTools(r *registry) {
 
 			return nil, out, err
 		}
-		out.download = downloadOf(answers)
+		one := []download{downloadOf(answers)}
+		r.nameMagnets(ctx, one)
+		out.download = one[0]
 
-		trackers, err := r.rt.TMulticall(ctx, hash, []any{"", "t.url=", "t.is_enabled=", "t.success_counter=", "t.failed_counter=", "t.scrape_complete=", "t.scrape_incomplete=", "t.success_time_last=", "t.error_message="})
+		trackers, err := r.rt.TMulticall(ctx, hash, r.withTrackerMessage("", "t.url=", "t.is_enabled=", "t.success_counter=", "t.failed_counter=", "t.scrape_complete=", "t.scrape_incomplete=", "t.success_time_last="))
+		if lacks(err, trackerMessage) {
+			// an older rTorrent: every tracker is read all the same, without what it last said
+			r.noTrackerMessage.Store(true)
+			trackers, err = r.rt.TMulticall(ctx, hash, r.withTrackerMessage("", "t.url=", "t.is_enabled=", "t.success_counter=", "t.failed_counter=", "t.scrape_complete=", "t.scrape_incomplete=", "t.success_time_last="))
+		}
 		if err != nil {
 			return nil, out, err
 		}
 		for i, row := range trackers.Answer {
-			if len(row) < 8 {
+			if len(row) < 7 {
 				continue
 			}
-			out.Trackers = append(out.Trackers, tracker{Index: i, URL: text(row[0]), Enabled: number(row[1]) != 0, Answered: number(row[2]), Failed: number(row[3]), Seeders: number(row[4]), Leechers: number(row[5]), LastAnswer: when(number(row[6])), Message: text(row[7])})
+			t := tracker{Index: i, URL: text(row[0]), Enabled: number(row[1]) != 0, Answered: number(row[2]), Failed: number(row[3]), Seeders: number(row[4]), Leechers: number(row[5]), LastAnswer: when(number(row[6]))}
+			if len(row) > 7 {
+				t.Message = text(row[7])
+			}
+			out.Trackers = append(out.Trackers, t)
 		}
 
 		peers, err := r.rt.PMulticall(ctx, hash, []any{"", "p.id=", "p.address=", "p.port=", "p.client_version=", "p.completed_percent=", "p.down_rate=", "p.up_rate=", "p.is_incoming=", "p.is_encrypted="})

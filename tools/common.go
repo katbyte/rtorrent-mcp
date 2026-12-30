@@ -62,6 +62,30 @@ func percent(part, whole int64) int {
 // isNotFound says whether rTorrent refused a command for a download it does not hold.
 func isNotFound(err error) bool { return client.IsRefusedCall(err, "ENOENT") }
 
+// trackerMessage is the command for what a tracker said went wrong the last time it was asked, which an rTorrent older than the one these tools
+// were made for may not have.
+const trackerMessage = "t.error_message"
+
+// lacks says whether rTorrent refused a call because it has no such command, as an older release does: asked on its own, or within a multicall.
+func lacks(err error, command string) bool {
+	if err == nil {
+		return false
+	}
+	said := err.Error()
+
+	return strings.Contains(said, `"`+command+`" does not exist`) || strings.Contains(said, "'"+command+"' not defined")
+}
+
+// withTrackerMessage is what each tracker is asked, with what it last said went wrong asked last, unless this rTorrent was found to have no such
+// command.
+func (r *registry) withTrackerMessage(commands ...any) []any {
+	if r.noTrackerMessage.Load() {
+		return commands
+	}
+
+	return append(commands, trackerMessage+"=")
+}
+
 // ask runs each command on the target in one request and hands each answer to its place. A command rTorrent refuses is an error that names it,
 // unless it is optional: what rTorrent will not tell a caller it does not trust, say. Those it refused are named in left.
 func (r *registry) ask(ctx context.Context, target string, asks []question) (left []string, err error) {
@@ -227,6 +251,16 @@ func (r *registry) holding(ctx context.Context, given []string) ([]held, error) 
 // shell runs a script with sh on rTorrent's machine, failing with what it printed when it fails. What the script works on is passed to it as $1 and
 // on, never written into it, so a path is never read as part of the script. rTorrent runs a program only for a caller it trusts.
 func (r *registry) shell(ctx context.Context, script string, args ...string) error {
+	_, err := r.capture(ctx, script, args...)
+
+	return err
+}
+
+// errUntrusted is rTorrent refusing to run a program for a caller it does not trust.
+var errUntrusted = errors.New("rTorrent runs no program for a caller it does not trust")
+
+// capture is shell, answering what the script printed. rTorrent does nothing else while the script runs, so one is kept short.
+func (r *registry) capture(ctx context.Context, script string, args ...string) (string, error) {
 	params := make([]any, 0, 5+len(args))
 	params = append(params, "", "sh", "-c", "{ "+script+"\n} 2>&1; printf '\\nrc=%s' \"$?\"", "sh")
 	for _, a := range args {
@@ -236,18 +270,19 @@ func (r *registry) shell(ctx context.Context, script string, args ...string) err
 	var out string
 	if err := r.conn.Call(ctx, "execute.capture_nothrow", params, &out); err != nil {
 		if client.IsRefusedCall(err, "EACCES") {
-			return errors.New("rTorrent runs no program for a caller it does not trust, and moving or removing data needs one: connect without --untrusted")
+			return "", fmt.Errorf("%w, and this needs one on its machine: connect without --untrusted", errUntrusted)
 		}
 
-		return err
+		return "", err
 	}
 	at := strings.LastIndex(out, "\nrc=")
 	if at < 0 {
-		return fmt.Errorf("on rTorrent's machine, sh said %q, not whether it worked", out)
+		return "", fmt.Errorf("on rTorrent's machine, sh said %q, not whether it worked", out)
 	}
-	if said, rc := out[:at], strings.TrimSpace(out[at+4:]); rc != "0" {
-		return fmt.Errorf("on rTorrent's machine: %s", cmp.Or(strings.TrimSpace(said), "it failed and said nothing"))
+	said, rc := out[:at], strings.TrimSpace(out[at+4:])
+	if rc != "0" {
+		return "", fmt.Errorf("on rTorrent's machine: %s", cmp.Or(strings.TrimSpace(said), "it failed and said nothing"))
 	}
 
-	return nil
+	return said, nil
 }

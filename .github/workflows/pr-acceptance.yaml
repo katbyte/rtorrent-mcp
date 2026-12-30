@@ -24,9 +24,10 @@ permissions:
 jobs:
   # the one place the client and the tools are held to what a real rTorrent says, not to canned answers: it is built in Docker from the release
   # sdk/rtorrent is generated from and filled with made-up torrents. one job per suite, each with a server of its own, so a failure names which
-  # layer broke: the client's view of the API, or the tools on top of it
+  # layer broke: the client's view of the API, or the tools on top of it. the tools run against older releases too, those
+  # testrtorrent/older-releases names, so that none leans on a command a newer rTorrent added
   acceptance:
-    name: acceptance of the ${{ matrix.suite }} (against a real rTorrent in Docker)
+    name: acceptance of the ${{ matrix.suite }} (against a real rTorrent ${{ matrix.version }} in Docker)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -37,6 +38,12 @@ jobs:
             target: testacc-sdk
           - suite: tools
             target: testacc-tools
+          - suite: tools
+            target: testacc-tools
+            version: 0.16.28
+          - suite: tools
+            target: testacc-tools
+            version: 0.16.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,6 +56,7 @@ jobs:
       - name: Run the live suite
         env:
           TARGET: ${{ matrix.target }}
+          RTORRENT_TEST_VERSION: ${{ matrix.version }}
         run: make "$TARGET"
 
       - name: Tear down

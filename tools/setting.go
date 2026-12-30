@@ -69,7 +69,7 @@ type setting struct {
 	Value any    `json:"value" jsonschema:"what it is set to: a number or text"`
 }
 
-// settings reads each named setting in one request.
+// settings reads each named setting in one request. One an older rTorrent does not have is left out.
 func (r *registry) settings(ctx context.Context, names []string) ([]setting, error) {
 	requests := make([]rtorrentrpc.Request, len(names))
 	values := make([]any, len(names))
@@ -84,6 +84,9 @@ func (r *registry) settings(ctx context.Context, names []string) ([]setting, err
 
 	out := make([]setting, 0, len(names))
 	for i, n := range names {
+		if lacks(errs[i], requests[i].Method) {
+			continue
+		}
 		if errs[i] != nil {
 			return nil, errs[i]
 		}
@@ -124,12 +127,12 @@ func registerSettingTools(r *registry) {
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in settingListIn) (*mcp.CallToolResult, settingListOut, error) {
 		out := settingListOut{}
 		names := slices.DeleteFunc(slices.Clone(settingNames()), func(n string) bool { return !strings.Contains(n, in.Name) })
-		page, pageOut := mcpregistry.Page(names, in.PageIn)
-		got, err := r.settings(ctx, page)
+		// all of them are read, so that a page is of those this rTorrent has
+		got, err := r.settings(ctx, names)
 		if err != nil {
 			return nil, out, err
 		}
-		out.Settings, out.PageOut = got, pageOut
+		out.Settings, out.PageOut = mcpregistry.Page(got, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -155,6 +158,9 @@ func registerSettingTools(r *registry) {
 		was, err := r.settings(ctx, []string{in.Name})
 		if err != nil {
 			return nil, out, err
+		}
+		if len(was) == 0 {
+			return nil, out, fmt.Errorf("this rTorrent has no setting %q: it is one a newer release added, and setting_list names those this one has", in.Name)
 		}
 		out.Before = was[0].Value
 

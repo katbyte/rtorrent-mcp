@@ -12,7 +12,7 @@ An [MCP](https://modelcontextprotocol.io) server, CLI and Go SDK for looking aft
 
 ## Install
 
-Take a binary from [the releases](https://github.com/katbyte/rtorrent-mcp/releases), run the image `ghcr.io/katbyte/rtorrent-mcp`, or build it with `make install`. It is built and tested against rTorrent 0.16.31.
+Take a binary from [the releases](https://github.com/katbyte/rtorrent-mcp/releases), run the image `ghcr.io/katbyte/rtorrent-mcp`, or build it with `make install`. It is built for rTorrent 0.16.31, and tested against 0.16.28 and 0.16.5 as well.
 
 ## Quick start
 
@@ -63,11 +63,13 @@ Each audit only reports, and changes nothing. [Audits](docs/audits.md) has every
 | audit | what it catches |
 |---|---|
 | `audit_all` | every audit below at once, counted by audit and severity: where to start |
-| `audit_downloads` | data missing or damaged, nothing to fetch from, downloads left stopped or paused part way |
+| `audit_downloads` | data missing or damaged, nothing to fetch from, downloads left stopped or paused part way, and those stuck for days |
 | `audit_trackers` | a tracker that no longer knows a torrent, every tracker failing, none to ask |
 | `audit_space` | downloads that will not fit where they are kept, disks low on space, and downloads rTorrent stopped for it |
 | `audit_seeding` | complete downloads not seeding below a ratio of 1, and those seeding that have sent nothing for a month |
 | `audit_paths` | two downloads writing over each other's data, and one inside another's folder |
+| `audit_orphans` | data in the download folder that no download owns, with its size, and downloads whose data is gone; `orphan_remove` deletes what you name |
+| `audit_duplicates` | two releases of one film or episode, going by their names |
 | `audit_settings` | no session folder, data not checked or saved when done, and rTorrent's port or plain http open across the network |
 
 ## Settings

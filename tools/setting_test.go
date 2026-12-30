@@ -49,6 +49,16 @@ func TestSettingListSaysWhatEachSettingIs(t *testing.T) {
 	if msg := s.CallErr(t, "setting_list", map[string]any{"name": "max_peers"}); !strings.Contains(msg, "unread") {
 		t.Errorf("a setting that could not be read = %q", msg)
 	}
+
+	// a setting an older rTorrent does not have is left out of the list and its count, and is not one to set
+	rt.Without("throttle.max_peers.seed")
+	got = s.Call(t, "setting_list", map[string]any{"name": "max_peers"})
+	if rows := acctest.Rows(t, got["settings"], "settings"); len(rows) != 1 || rows[0]["name"] != "throttle.max_peers.normal" || got["total"] != float64(1) {
+		t.Errorf("setting_list on an older rTorrent = %v", got)
+	}
+	if msg := s.CallErr(t, "setting_set", map[string]any{"name": "throttle.max_peers.seed", "value": 5}); !strings.Contains(msg, `this rTorrent has no setting "throttle.max_peers.seed"`) {
+		t.Errorf("setting what an older rTorrent does not have = %q", msg)
+	}
 }
 
 // A setting is set as the kind of value it holds, and the answer gives what it was and what rTorrent says it is after.

@@ -135,7 +135,7 @@ func TestDownloadEditChangesWhatIsKeptOnADownload(t *testing.T) {
 		t.Errorf("undoing the edit = %v, want four changes", got)
 	}
 	got = suite.Call(t, "download_get", map[string]any{"hash": hash})
-	if got["label"] != nil || got["throttle"] != nil || slices.Contains(acctest.Strs(t, got["views"], "views"), "made") {
+	if got["label"] != "" || got["throttle"] != nil || slices.Contains(acctest.Strs(t, got["views"], "views"), "made") {
 		t.Errorf("the download with the edit undone = %v", got)
 	}
 	if msg := suite.CallErr(t, "download_edit", map[string]any{"hashes": []string{hash}, "throttle": "nosuchthrottle"}); !strings.Contains(msg, `no throttle named "nosuchthrottle"`) {
@@ -213,6 +213,9 @@ func TestDownloadMoveMovesTheDataAndGoesOnWithIt(t *testing.T) {
 	_ = suite.Call(t, "download_start", map[string]any{"hashes": []string{one}})
 	settles(t, one, "seeding")
 
+	if !distrusts(t) {
+		return
+	}
 	untrusted := untrustedSession(t)
 	if msg := untrusted.CallErr(t, "download_move", map[string]any{"hashes": []string{one}, "directory": moved}); !strings.Contains(msg, "rTorrent runs no program for a caller it does not trust") {
 		t.Errorf("a move by a caller rTorrent does not trust = %q", msg)
@@ -232,9 +235,11 @@ func TestDownloadRemoveRemovesADownloadAndItsData(t *testing.T) {
 		t.Errorf("a removal without confirm = %v", got)
 	}
 
-	untrusted := untrustedSession(t)
-	if msg := untrusted.CallErr(t, "download_remove", map[string]any{"hashes": []string{gone}, "delete_data": true, "confirm": true}); !strings.Contains(msg, "does not trust") || !exists(t, goneTor.Data) {
-		t.Errorf("deleting data for a caller rTorrent does not trust = %q", msg)
+	if distrusts(t) {
+		untrusted := untrustedSession(t)
+		if msg := untrusted.CallErr(t, "download_remove", map[string]any{"hashes": []string{gone}, "delete_data": true, "confirm": true}); !strings.Contains(msg, "does not trust") || !exists(t, goneTor.Data) {
+			t.Errorf("deleting data for a caller rTorrent does not trust = %q", msg)
+		}
 	}
 
 	if got := suite.Call(t, "download_remove", map[string]any{"hashes": []string{keep}, "confirm": true}); !acctest.IsBool(got["removed"], true) || !exists(t, keepTor.Data) {

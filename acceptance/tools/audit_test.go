@@ -3,6 +3,7 @@
 package tools_test
 
 import (
+	"context"
 	"encoding/base64"
 	"strings"
 	"testing"
@@ -110,7 +111,7 @@ func TestAuditSpaceFindsWhatWillNotFit(t *testing.T) {
 	}
 
 	all := suite.Call(t, "audit_all", map[string]any{"limit": 200})
-	if acctest.NumOr0(all["critical"]) < 1 || acctest.NumOr0(all["warning"]) < 2 || len(acctest.Rows(t, all["audits"], "audits")) != 6 || !strings.HasPrefix(finding(t, all, hash), "critical will_not_fit") {
+	if acctest.NumOr0(all["critical"]) < 1 || acctest.NumOr0(all["warning"]) < 2 || len(acctest.Rows(t, all["audits"], "audits")) != 8 || all["failed"] != nil || !strings.HasPrefix(finding(t, all, hash), "critical will_not_fit") {
 		t.Errorf("audit_all = %v", all)
 	}
 }
@@ -170,6 +171,184 @@ func TestAuditSettingsFindsSettingsThatPutDownloadsAtRisk(t *testing.T) {
 	for name, want := range map[string]string{"directory.default": "notice no_download_folder", "pieces.hash.on_completion": "notice not_checked_when_done", "session.on_completion": "notice not_saved_when_done"} {
 		if f := finding(t, got, name); f != want {
 			t.Errorf("%s is found as %q, want %q", name, f, want)
+		}
+	}
+}
+
+// A magnet link whose torrent has not come is listed by the name its link gives, and audit_downloads finds it once it has waited stuck_days: no
+// peer here gives it its torrent.
+func TestAMagnetIsNamedByItsLinkAndFoundStuck(t *testing.T) {
+	const hash = "ABCDEF0123456789ABCDEF0123456789ABCDEF01"
+	_ = suite.Call(t, "download_add", map[string]any{"url": "magnet:?xt=urn:btih:" + strings.ToLower(hash) + "&dn=Audit.Magnet.2020.1080p&tr=" + testenv.TrackerDown})
+	// an older rTorrent keeps the link's own file in the download folder, and leaves it there
+	removed(t, hash, "/data/"+hash+".meta")
+
+	var rows []map[string]any
+	eventually(t, "the magnet link to be listed by its name", func() bool {
+		rows = acctest.Rows(t, suite.Call(t, "download_list", map[string]any{"name": "audit.magnet"})["downloads"], "downloads")
+
+		return len(rows) == 1
+	})
+	if rows[0]["hash"] != hash || rows[0]["name"] != "Audit.Magnet.2020.1080p" || !acctest.IsBool(rows[0]["magnet"], true) || rows[0]["label"] != "" {
+		t.Errorf("the magnet link is listed as %v", rows[0])
+	}
+	if got := suite.Call(t, "download_get", map[string]any{"hash": hash}); got["name"] != "Audit.Magnet.2020.1080p" {
+		t.Errorf("download_get of the magnet link = %v", got)
+	}
+
+	var got map[string]any
+	eventually(t, "the magnet link to be found waiting", func() bool {
+		got = suite.Call(t, "audit_downloads", map[string]any{"stuck_days": 0, "limit": 200})
+
+		return finding(t, got, hash) != ""
+	})
+	if f := finding(t, got, hash); f != "warning magnet_stuck" {
+		t.Errorf("the magnet link with no days to wait is found as %q", f)
+	}
+	for _, f := range acctest.Rows(t, got["findings"], "findings") {
+		if f["hash"] == hash && (f["name"] != "Audit.Magnet.2020.1080p" || !strings.Contains(acctest.Str(f["detail"]), `search for "Audit.Magnet.2020.1080p" where you find torrents`)) {
+			t.Errorf("the magnet link is said as %v", f)
+		}
+	}
+	if f := finding(t, suite.Call(t, "audit_downloads", map[string]any{"limit": 200}), hash); f != "warning nothing_to_fetch_from" {
+		t.Errorf("the magnet link added just now is found as %q", f)
+	}
+	if f := finding(t, suite.Call(t, "audit_orphans", map[string]any{"limit": 200}), "/data/"+hash+".meta"); f != "" {
+		t.Errorf("the magnet link's own file is found as %q", f)
+	}
+	if f := finding(t, suite.Call(t, "audit_downloads", map[string]any{"stuck_days": 0, "limit": 200}), downloads.Stuck.Hash); f != "warning stuck_part_way" {
+		t.Errorf("the download with nothing to fetch from, with no days to wait, is found as %q", f)
+	}
+	if msg := suite.CallErr(t, "audit_downloads", map[string]any{"stuck_days": -1}); !strings.Contains(msg, "stuck_days is -1") {
+		t.Errorf("stuck_days below none = %q", msg)
+	}
+}
+
+// audit_orphans finds a folder in rTorrent's download folder that no download owns, with its size, and a download whose data was removed from
+// under it; a caller rTorrent does not trust is told why it cannot look.
+func TestAuditOrphansFindsDataNoDownloadOwns(t *testing.T) {
+	const left = "/data/audit-left-behind"
+	if _, err := env.Exec(t.Context(), "sh", "-c", "mkdir -p "+left+" && head -c 262144 /dev/urandom > "+left+"/film.bin"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = env.Exec(context.Background(), "rm", "-rf", left) })
+
+	got := suite.Call(t, "audit_orphans", map[string]any{"limit": 200})
+	if f := finding(t, got, left); f != "notice no_download" || acctest.NumOr0(got["size_bytes"]) < 262144 {
+		t.Errorf("the folder no download owns is found as %q (%v)", f, got)
+	}
+	for _, f := range acctest.Rows(t, got["findings"], "findings") {
+		if f["name"] == left && (acctest.NumOr0(f["size_bytes"]) < 262144 || !strings.Contains(acctest.Str(f["detail"]), "on disk")) {
+			t.Errorf("the folder no download owns is said as %v", f)
+		}
+	}
+	// the folder the made-up downloads keep their data under is above them, so it is owned
+	if f := finding(t, got, "/data/seed"); f != "" {
+		t.Errorf("the folder the made-up downloads are kept in is found as %q", f)
+	}
+
+	gone, tor := added(t, testenv.TorrentOf{Name: "audit-orphan-gone", Size: 64 << 10}, nil)
+	kept, _ := added(t, testenv.TorrentOf{Name: "audit-orphan-kept", Size: 64 << 10}, nil)
+	settles(t, gone, "seeding")
+	settles(t, kept, "seeding")
+	if _, err := env.Exec(t.Context(), "rm", tor.Data); err != nil {
+		t.Fatal(err)
+	}
+	got = suite.Call(t, "audit_orphans", map[string]any{"folders": []string{madeFolder}, "limit": 200})
+	if f := finding(t, got, gone); f != "critical data_missing" {
+		t.Errorf("the download whose data was removed is found as %q (%v)", f, got)
+	}
+	if f := finding(t, got, kept) + finding(t, got, madeFolder+"/audit-orphan-kept"); f != "" {
+		t.Errorf("the download whose data is there is found as %q", f)
+	}
+
+	if !distrusts(t) {
+		return
+	}
+	if msg := untrustedSession(t).CallErr(t, "audit_orphans", nil); !strings.Contains(msg, "rTorrent runs no program for a caller it does not trust") {
+		t.Errorf("audit_orphans by a caller rTorrent does not trust = %q", msg)
+	}
+}
+
+// audit_duplicates finds two releases of one film, by their names, and says which to keep.
+func TestAuditDuplicatesFindsOneThingFetchedMoreThanOnce(t *testing.T) {
+	small, _ := added(t, testenv.TorrentOf{Name: "Audit.Twice.2019.720p", Size: 16 << 10}, map[string]any{"start": false})
+	large, _ := added(t, testenv.TorrentOf{Name: "Audit.Twice.2019.1080p", Size: 32 << 10}, map[string]any{"start": false})
+
+	got := suite.Call(t, "audit_duplicates", map[string]any{"limit": 200})
+	for hash, want := range map[string]string{small: "notice same_title", large: "notice same_title", downloads.Seeding.Hash: "", downloads.Private.Hash: ""} {
+		if f := finding(t, got, hash); f != want {
+			t.Errorf("%s is found as %q, want %q (%v)", hash, f, want, got)
+		}
+	}
+	for _, f := range acctest.Rows(t, got["findings"], "findings") {
+		if f["hash"] == small && !strings.Contains(acctest.Str(f["detail"]), `one of 2 downloads of "audit twice 2019"`) {
+			t.Errorf("the smaller release is said as %v", f)
+		}
+	}
+}
+
+// More entries than rTorrent gives one program are all measured, and a folder finished downloads are moved to is looked in only when it is
+// named, with what is there said apart. orphan_remove deletes what the audit names and nothing a download keeps, and what is where finished
+// downloads go only when told.
+func TestOrphanRemoveDeletesWhatNoDownloadOwns(t *testing.T) {
+	const many, done = "/data/audit-many", "/data/audit-done"
+	if _, err := env.Exec(t.Context(), "sh", "-c", "mkdir -p "+many+" "+done+"/waiting && for i in $(seq 1 150); do echo x > "+many+"/$i.bin; done && echo x > "+done+"/waiting/film.bin"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = env.Exec(context.Background(), "rm", "-rf", many, done) })
+
+	got := suite.Call(t, "audit_orphans", map[string]any{"folders": []string{many}, "limit": 500})
+	rows := acctest.Rows(t, got["findings"], "findings")
+	if len(rows) != 150 || acctest.NumOr0(got["size_bytes"]) < 150 {
+		t.Errorf("150 files no download owns are found as %d, holding %v", len(rows), got["size_bytes"])
+	}
+	for _, f := range rows {
+		if !strings.Contains(acctest.Str(f["detail"]), "it holds ") {
+			t.Fatalf("a file among 150 was not measured: %v", f)
+		}
+	}
+
+	// where finished downloads go is not looked in unless named
+	if f := finding(t, suite.Call(t, "audit_orphans", map[string]any{"limit": 500}), done+"/waiting"); f != "" {
+		t.Errorf("what is where finished downloads go is found as %q without the folder named", f)
+	}
+	got = suite.Call(t, "audit_orphans", map[string]any{"finished_folders": []string{done}, "limit": 500})
+	if f := finding(t, got, done+"/waiting"); f != "notice no_download_finished" || acctest.NumOr0(got["finished_bytes"]) == 0 {
+		t.Errorf("what is where finished downloads go is found as %q (%v)", f, got)
+	}
+
+	kept, tor := added(t, testenv.TorrentOf{Name: "orphan-remove-kept", Size: 16 << 10}, nil)
+	settles(t, kept, "seeding")
+	for want, args := range map[string]map[string]any{
+		"is not deleted: audit_orphans":                 {"paths": []string{tor.Data}, "folders": []string{madeFolder}, "confirm": true},
+		"where finished downloads are moved to":         {"paths": []string{done + "/waiting"}, "finished_folders": []string{done}, "confirm": true},
+		done + "/waiting is not deleted: audit_orphans": {"paths": []string{done + "/waiting"}, "finished": true, "confirm": true},
+	} {
+		if msg := suite.CallErr(t, "orphan_remove", args); !strings.Contains(msg, want) {
+			t.Errorf("orphan_remove %v = %q, want it to say %q", args, msg, want)
+		}
+	}
+	if !exists(t, tor.Data) || !exists(t, done+"/waiting/film.bin") {
+		t.Fatal("a removal that was refused deleted something")
+	}
+
+	got = suite.Call(t, "orphan_remove", map[string]any{"paths": []string{many + "/1.bin", many + "/2.bin"}, "folders": []string{many}})
+	if acctest.IsBool(got["removed"], true) || len(acctest.Strs(t, got["would_go"], "would_go")) != 2 || !exists(t, many+"/1.bin") {
+		t.Errorf("orphan_remove without confirm = %v", got)
+	}
+	got = suite.Call(t, "orphan_remove", map[string]any{"paths": []string{many + "/1.bin", many + "/2.bin"}, "folders": []string{many}, "confirm": true})
+	if !acctest.IsBool(got["removed"], true) || exists(t, many+"/1.bin") || exists(t, many+"/2.bin") || !exists(t, many+"/3.bin") {
+		t.Errorf("orphan_remove with confirm = %v", got)
+	}
+	got = suite.Call(t, "orphan_remove", map[string]any{"paths": []string{done + "/waiting"}, "finished_folders": []string{done}, "finished": true, "confirm": true})
+	if !acctest.IsBool(got["removed"], true) || exists(t, done+"/waiting") || !exists(t, done) {
+		t.Errorf("orphan_remove of what is where finished downloads go = %v", got)
+	}
+
+	if distrusts(t) {
+		if msg := untrustedSession(t).CallErr(t, "orphan_remove", map[string]any{"paths": []string{many + "/3.bin"}, "folders": []string{many}, "confirm": true}); !strings.Contains(msg, "does not trust") || !exists(t, many+"/3.bin") {
+			t.Errorf("orphan_remove by a caller rTorrent does not trust = %q", msg)
 		}
 	}
 }

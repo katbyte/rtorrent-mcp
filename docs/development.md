@@ -4,6 +4,7 @@
 make tools          # build the pinned dev tools into .tools/bin
 make test           # the unit tests, with the race detector
 make testacc        # both live suites, each against a throwaway rTorrent of its own
+make testacc-older  # the tools' live suite against each older rTorrent
 make cover          # every suite with coverage, merged
 make check-all      # build, every test, every linter, depscheck and apicheck
 ```
@@ -37,6 +38,8 @@ Tests that change downloads make their own with `mktorrent` in the container and
 ## Live tests of the tools
 
 `make testacc-tools` runs every MCP tool against an rTorrent of its own, in `acceptance/tools`.
+
+**Older releases too.** `make testacc-older` runs it against each release in `testrtorrent/older-releases`, so no tool leans on a command a newer rTorrent added. `RTORRENT_TEST_VERSION` picks one.
 
 **Every tool must answer.** A tool that was never called in the run, or only ever refused, fails it. So does the login's password turning up in anything a tool said.
 

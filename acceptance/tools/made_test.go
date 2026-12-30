@@ -7,12 +7,14 @@ import (
 	"encoding/base64"
 	"maps"
 	"path"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/rtorrent-mcp/lib/testenv"
+	"github.com/katbyte/rtorrent-mcp/sdk/rtorrentrpc"
 )
 
 // madeFolder is where the downloads a test adds for itself keep their data.
@@ -91,4 +93,30 @@ func changes(t *testing.T, got map[string]any) string {
 	t.Helper()
 
 	return strings.Join(acctest.Strs(t, got["changes"], "changes"), "; ")
+}
+
+// offers says whether the rTorrent under test has a command: the older releases the suite also runs against lack some.
+func offers(t *testing.T, command string) bool {
+	t.Helper()
+
+	var commands []string
+	if err := rpc.Call(t.Context(), "system.listMethods", []any{}, &commands); err != nil || len(commands) == 0 {
+		t.Fatalf("listing rTorrent's commands: %v", err)
+	}
+
+	return slices.Contains(commands, command)
+}
+
+// distrusts says whether the rTorrent under test keeps anything from a caller that asks to be taken as untrusted: an older release runs
+// everything for anyone.
+func distrusts(t *testing.T) bool {
+	t.Helper()
+
+	conn, err := env.ConnectSCGI(rtorrentrpc.Options{Untrusted: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = conn.Call(t.Context(), "execute.nothrow", []any{"", "true"}, nil)
+
+	return err != nil && strings.Contains(err.Error(), "untrusted")
 }

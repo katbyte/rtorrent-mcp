@@ -119,7 +119,7 @@ func TestTheBinaryTracesWhatItSendsOverSCGI(t *testing.T) {
 // The flags and the environment have to reach the running server, not just parse: what a client lists is what was asked for.
 func TestTheBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	core := []string{"download_get", "download_list", "file_list", "label_list", "server_info"}
-	audits := []string{"audit_all", "audit_downloads", "audit_paths", "audit_seeding", "audit_settings", "audit_space", "audit_trackers"}
+	audits := []string{"audit_all", "audit_downloads", "audit_duplicates", "audit_orphans", "audit_paths", "audit_seeding", "audit_settings", "audit_space", "audit_trackers"}
 	for _, c := range []struct {
 		name string
 		env  []string
@@ -161,7 +161,7 @@ func TestTheBinaryReachesRTorrentEachWay(t *testing.T) {
 
 	session, _, _ := stdio(t, acctest.BareEnv(t, "RTORRENT_SERVER="+env.SCGI, "RTORRENT_UNTRUSTED=true"))
 	info, err := acctest.Over(t.Context(), session).Invoke("server_info", nil)
-	if err != nil || !strings.HasPrefix(acctest.Str(info["version"]), "0.16.") || !strings.Contains(acctest.Str(info["note"]), "does not trust") {
+	if err != nil || !strings.HasPrefix(acctest.Str(info["version"]), "0.16.") || strings.Contains(acctest.Str(info["note"]), "does not trust") != distrusts(t) {
 		t.Errorf("server_info as a caller rTorrent does not trust = %v, %v", info, err)
 	}
 }
@@ -349,7 +349,7 @@ func TestTheBinaryRefusesAChangeItCannotAskAbout(t *testing.T) {
 	if !res.IsError || !strings.Contains(said(res), "cannot ask its user") {
 		t.Fatalf("a change with no way to ask = %q", said(res))
 	}
-	if got := suite.Call(t, "download_get", map[string]any{"hash": hash}); got["label"] != nil {
+	if got := suite.Call(t, "download_get", map[string]any{"hash": hash}); got["label"] != "" {
 		t.Errorf("the download after = %v", got)
 	}
 }
@@ -393,7 +393,7 @@ func TestTheBinaryAsksOverHTTP(t *testing.T) {
 	label := func() any { return suite.Call(t, "download_get", map[string]any{"hash": hash})["label"] }
 	edit := map[string]any{"hashes": []string{hash}, "label": "asked"}
 
-	if text, failed := call("download_edit", edit); !failed || !strings.Contains(text, "did not say yes") || label() != nil {
+	if text, failed := call("download_edit", edit); !failed || !strings.Contains(text, "did not say yes") || label() != "" {
 		t.Fatalf("a change said no to = %q", text)
 	}
 

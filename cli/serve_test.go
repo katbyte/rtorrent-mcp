@@ -146,7 +146,7 @@ func TestToolsFollowsTheFlags(t *testing.T) {
 		t.Errorf("with --enable-write --ask: %v\n%s", err, out)
 	}
 	out, err = run(t, "tools", "--toolsets", "downloads", "--enable-write", "--enable-delete", "--ask")
-	if err != nil || !strings.Contains(out, "download_remove                  delete, asks ") || !strings.Contains(out, "10 of them ask the person at the client before each call") {
+	if err != nil || !strings.Contains(out, "download_remove                  delete, asks ") || !strings.Contains(out, "11 of them ask the person at the client before each call") {
 		t.Errorf("with --enable-write --enable-delete --ask: %v\n%s", err, out)
 	}
 

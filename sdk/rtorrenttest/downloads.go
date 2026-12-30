@@ -155,6 +155,9 @@ func (s *Server) rowsWith(method string, items []map[string]any, commands []any,
 		if !ok {
 			return nil, &Fault{Code: -500, Message: "Could not find '=' in command '" + cmd + "'."}
 		}
+		if s.gone[name] {
+			return nil, NoSuchCommand(name)
+		}
 		keys[i] = name
 		if args != "" {
 			keys[i] = cmd

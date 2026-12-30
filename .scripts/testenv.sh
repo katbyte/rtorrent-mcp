@@ -6,7 +6,8 @@
 #   .scripts/testenv.sh down           # remove it
 #
 # Each suite gets an rTorrent of its own, so what one changes never meets the other's: RTORRENT_TEST_CONTAINER names it and RTORRENT_TEST_PORT
-# is where nginx answers, with rTorrent's own SCGI port one above it.
+# is where nginx answers, with rTorrent's own SCGI port one above it. RTORRENT_TEST_VERSION builds an older release in place of the one
+# testrtorrent/Dockerfile names, one of those in testrtorrent/older-releases.
 set -euo pipefail
 
 name=${RTORRENT_TEST_CONTAINER:-rtorrent-mcp-test}
@@ -15,15 +16,29 @@ scgi=$((port + 1))
 user=tester
 password=$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c 20 || true)
 here=$(cd "$(dirname "$0")/.." && pwd)
+version=${RTORRENT_TEST_VERSION:-}
+image=rtorrent-mcp-testrtorrent
 
 up() {
-	echo "testenv: building rTorrent" >&2
-	docker build -q -t rtorrent-mcp-testrtorrent "$here/testrtorrent" > /dev/null
+	local build=()
+	if [ -n "$version" ]; then
+		local sums
+		sums=$(awk -v v="$version" '$1 == v { print $2, $3 }' "$here/testrtorrent/older-releases")
+		if [ -z "$sums" ]; then
+			echo "testenv: testrtorrent/older-releases names no rTorrent $version" >&2
+			exit 1
+		fi
+		image="$image:$version"
+		build=(--build-arg "RTORRENT_VERSION=$version" --build-arg "RTORRENT_SHA256=${sums%% *}" --build-arg "LIBTORRENT_SHA256=${sums##* }")
+	fi
+
+	echo "testenv: building rTorrent ${version:-as testrtorrent/Dockerfile names it}" >&2
+	docker build -q -t "$image" ${build[@]+"${build[@]}"} "$here/testrtorrent" > /dev/null
 	docker rm -f "$name" > /dev/null 2>&1 || true
 
 	echo "testenv: starting $name on 127.0.0.1:$port, and its SCGI port on 127.0.0.1:$scgi" >&2
 	docker run -d --name "$name" -e RTORRENT_TEST_USER="$user" -e RTORRENT_TEST_PASSWORD="$password" \
-		-p "127.0.0.1:$port:8000" -p "127.0.0.1:$scgi:5000" rtorrent-mcp-testrtorrent > /dev/null
+		-p "127.0.0.1:$port:8000" -p "127.0.0.1:$scgi:5000" "$image" > /dev/null
 
 	# it is up once it answers a call through nginx
 	local status=""

@@ -1,7 +1,10 @@
 package tools
 
 import (
+	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -18,6 +21,7 @@ func made(hash, name string, over map[string]any) rtorrenttest.Download {
 		"d.message": "", "d.load_date": 1797993946, "d.timestamp.started": 1797993950, "d.timestamp.finished": 1797994000, "d.creation_date": 0,
 		"d.size_files": 2, "d.chunk_size": 262144, "d.base_path": "/data/" + name, "d.loaded_file": "/session/" + hash + ".torrent", "d.views": []string{"main", "seeding"},
 		"d.throttle_name": "", "d.custom.items": map[string]any{"seen": "yes"}, "d.is_open": 1, "d.is_multi_file": 1, "d.left_bytes": 0, "d.hashing_failed": 0,
+		"d.is_meta": 0,
 	}
 	maps.Copy(fields, over)
 
@@ -73,7 +77,7 @@ func TestDownloadListSaysWhatStateEachDownloadIsIn(t *testing.T) {
 	if seeding["ratio"] != float64(3) || seeding["percent_done"] != float64(100) || seeding["label"] != "linux" || seeding["added"] != "2026-12-23T02:45:46Z" || seeding["priority"] != "normal" || seeding["created"] != nil {
 		t.Errorf("the seeding download is listed as %v", seeding)
 	}
-	if fetching["percent_done"] != float64(25) || fetching["priority"] != "high" || fetching["label"] != nil || !acctest.IsBool(fetching["private"], true) || fetching["down_rate"] != float64(4096) {
+	if fetching["percent_done"] != float64(25) || fetching["priority"] != "high" || fetching["label"] != "" || !acctest.IsBool(fetching["private"], true) || fetching["down_rate"] != float64(4096) {
 		t.Errorf("the download being fetched is listed as %v", fetching)
 	}
 	if rows[0]["priority"] != "7" || rows[4]["priority"] != "off" || !strings.Contains(acctest.Str(rows[2]["message"]), "Couldn't connect") {
@@ -153,5 +157,79 @@ func TestDownloadGetShowsTheDownloadItsTrackersAndPeers(t *testing.T) {
 
 	if msg := s.CallErr(t, "download_get", map[string]any{"hash": hashB}); !strings.Contains(msg, "rTorrent holds no download "+hashB) {
 		t.Errorf("a download rTorrent does not hold = %q", msg)
+	}
+}
+
+// An rTorrent older than the tools were made for has no command for what a tracker last said: a download's trackers are shown all the same,
+// without it, and it is asked for once only.
+func TestDownloadGetShowsTrackersOnAnOlderRTorrent(t *testing.T) {
+	t.Parallel()
+
+	rt, s := standIn(t)
+	rt.Without("t.error_message")
+	rt.Add(made(hashA, "alpha.iso", nil))
+
+	for range 2 {
+		trackers := acctest.Rows(t, s.Call(t, "download_get", map[string]any{"hash": hashA})["trackers"], "trackers")
+		if len(trackers) != 1 || trackers[0]["seeders"] != float64(12) || trackers[0]["message"] != nil || trackers[0]["last_answer"] != "2026-12-23T02:48:20Z" {
+			t.Errorf("trackers on an older rTorrent = %v", trackers)
+		}
+	}
+	if n := ran(rt, "t.multicall"); n != 3 {
+		t.Errorf("the trackers were asked %d times over two calls, want 3: once with what rTorrent lacks, then without", n)
+	}
+}
+
+// magnetFile writes the file rTorrent keeps a magnet link in, in a session folder, as rTorrent writes one.
+func magnetFile(t *testing.T, session, hash, link string) {
+	t.Helper()
+
+	body := fmt.Sprintf("d10:magnet-uri%d:%s22:rtorrent_meta_downloadd8:commandsle9:print_logi0e5:starti1eee", len(link), link)
+	if err := os.WriteFile(filepath.Join(session, hash+".torrent"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A magnet link whose torrent has not come is listed by the name its link gives, read once from the file rTorrent keeps the link in, and by its
+// hash where the link gives none or cannot be read.
+func TestAMagnetIsListedByTheNameItsLinkGives(t *testing.T) {
+	t.Parallel()
+
+	rt, s := standIn(t)
+	runsShell(t, rt)
+	session := t.TempDir()
+	rt.Answer("session.path", session+"/")
+	magnet := func(hash string) rtorrenttest.Download {
+		return made(hash, hash+".meta", map[string]any{"d.is_meta": 1, "d.complete": 0, "d.size_bytes": 1, "d.completed_bytes": 0, "d.directory": session})
+	}
+	rt.Add(magnet(hashA))
+	rt.Add(magnet(hashB))
+	rt.Add(made(hashC, "torrent.iso", nil))
+	magnetFile(t, session, hashA, "magnet:?xt=urn:btih:"+hashA+"&dn=The+Made+Up+Film+%282020%29+1080p&tr=http%3A%2F%2Ftracker.example.net%2Fannounce")
+	magnetFile(t, session, hashB, "magnet:?xt=urn:btih:"+hashB)
+
+	for range 2 {
+		rows := acctest.Rows(t, s.Call(t, "download_list", nil)["downloads"], "downloads")
+		if len(rows) != 3 || rows[0]["name"] != hashB+".meta" || rows[1]["name"] != "The Made Up Film (2020) 1080p" || !acctest.IsBool(rows[1]["magnet"], true) || rows[2]["magnet"] != nil {
+			t.Errorf("listed %v", rows)
+		}
+	}
+	if n := ran(rt, "execute.capture_nothrow"); n != 1 {
+		t.Errorf("the links were read %d times over two lists, want once", n)
+	}
+	if rows := acctest.Rows(t, s.Call(t, "download_list", map[string]any{"name": "made up"})["downloads"], "downloads"); len(rows) != 1 || rows[0]["hash"] != hashA {
+		t.Errorf("a magnet found by its link's name = %v", rows)
+	}
+	if got := s.Call(t, "download_get", map[string]any{"hash": hashA}); got["name"] != "The Made Up Film (2020) 1080p" {
+		t.Errorf("download_get of a magnet = %v", got)
+	}
+
+	// a caller rTorrent does not trust is run no program, so the link is not read and the hash stands
+	rt2, s2 := standIn(t)
+	rt2.Answer("session.path", session)
+	rt2.Refuse("execute.capture_nothrow", rtorrenttest.ErrUntrusted)
+	rt2.Add(magnet(hashA))
+	if rows := acctest.Rows(t, s2.Call(t, "download_list", nil)["downloads"], "downloads"); len(rows) != 1 || rows[0]["name"] != hashA+".meta" {
+		t.Errorf("a magnet whose link could not be read is listed as %v", rows)
 	}
 }

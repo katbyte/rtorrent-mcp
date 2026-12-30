@@ -248,6 +248,14 @@ testacc-tools: ## Run the tools' live tests against a throwaway rTorrent of thei
 
 testacc: testacc-sdk testacc-tools ## Run both live suites, each against a server of its own
 
+# the tools are held to older releases too, so that none leans on a command a newer rTorrent added. the SDK's suite is not: it is the list of
+# commands of the one release it is generated from
+testacc-older: ## Run the tools' live tests against each older rTorrent testrtorrent/older-releases names
+	@set -e; for v in $$(awk '!/^#/ && NF { print $$1 }' testrtorrent/older-releases); do \
+		echo "== the tools against rTorrent $$v"; \
+		RTORRENT_TEST_VERSION=$$v $(MAKE) --no-print-directory testacc-tools; \
+	done
+
 # the file of what each command answered, beside the highest release's list, which make generate types sdk/rtorrent's answers from
 ANSWERS?=$(CURDIR)/$(subst -methods-,-answers-,$(lastword $(sort $(wildcard api-defs/rtorrent-methods-*.json))))
 
@@ -288,6 +296,6 @@ cover-tools:
 cover-html: cover ## Run every suite with coverage and open the HTML report
 	@go tool cover -html=$(COVERDIR)/coverage.out
 
-check-all: build test testacc lint actionlint yamllint shellcheck typos markdownlint depscheck apicheck ## Run build + tests (incl. live) + all linters + depscheck + apicheck
+check-all: build test testacc testacc-older lint actionlint yamllint shellcheck typos markdownlint depscheck apicheck ## Run build + tests (incl. live) + all linters + depscheck + apicheck
 
-.PHONY: default all help spec generate pandorest-import pandorest-generate answers gencheck apicheck pandorest-diff fmt goimports build docker lint lint-fix actionlint yamllint shellcheck zizmor typos typos-fix markdownlint depscheck check-all install tools test test-sdk test-tools testacc testacc-sdk testacc-tools testenv-up testenv-down cover cover-sdk cover-tools cover-html
+.PHONY: default all help spec generate pandorest-import pandorest-generate answers gencheck apicheck pandorest-diff fmt goimports build docker lint lint-fix actionlint yamllint shellcheck zizmor typos typos-fix markdownlint depscheck check-all install tools test test-sdk test-tools testacc testacc-sdk testacc-tools testacc-older testenv-up testenv-down cover cover-sdk cover-tools cover-html

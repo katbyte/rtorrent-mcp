@@ -2,6 +2,7 @@ package rtorrenttest_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/katbyte/pandorest/client"
@@ -102,5 +103,30 @@ func TestAMulticallCommandIsWrittenAsRTorrentWritesIt(t *testing.T) {
 	err := conn.Call(t.Context(), "d.multicall2", []any{"", "main", "d.name"}, &rows)
 	if ce, ok := errors.AsType[*client.CallError](err); !ok || ce.Message != "Could not find '=' in command 'd.name'." {
 		t.Errorf("a command without = = %v", err)
+	}
+}
+
+// A stand-in without a command refuses it as an older rTorrent does: as not defined when it is run, and as one that does not exist when a multicall
+// names it.
+func TestAStandInWithoutACommandRefusesItAsAnOlderRTorrentDoes(t *testing.T) {
+	t.Parallel()
+
+	rt := rtorrenttest.New(t)
+	rt.Without("t.url")
+	rt.Add(rtorrenttest.Download{Hash: hash, Trackers: []map[string]any{{"t.url": "https://tracker.example.net/announce", "t.is_enabled": 1}}})
+	conn, err := rtorrentrpc.Dial(rt.URL(), rtorrentrpc.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var got any
+	if err := conn.Call(t.Context(), "t.url", []any{hash + ":t0"}, &got); err == nil || !strings.Contains(err.Error(), "'t.url' not defined") {
+		t.Errorf("a command the stand-in is without, run = %v", err)
+	}
+	if err := conn.Call(t.Context(), "t.multicall", []any{hash, "", "t.is_enabled=", "t.url="}, &got); err == nil || !strings.Contains(err.Error(), `Command "t.url" does not exist`) {
+		t.Errorf("a command the stand-in is without, in a multicall = %v", err)
+	}
+	if err := conn.Call(t.Context(), "t.multicall", []any{hash, "", "t.is_enabled="}, &got); err != nil {
+		t.Errorf("a multicall of what the stand-in has = %v", err)
 	}
 }

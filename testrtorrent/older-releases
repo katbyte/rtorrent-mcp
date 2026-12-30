@@ -1,0 +1,4 @@
+# Older releases of rTorrent the tools' live tests also run against, so that a command a newer rTorrent added is not leaned on: make testacc-older.
+# Each line is a release, then the SHA-256 of its rtorrent tarball and of its libtorrent tarball, as testrtorrent/Dockerfile checks them.
+0.16.28 5b668c625c45fb452018c27480e1a01ccbc33d850cb109209966651dabec207a 569650d86cf757bd921f72c105f289128f7d918c19c2aaae5a350ffa74c4913e
+0.16.5 62ebd7662d02bdff005bc29a4b3385238e703bbe2b0c845ea7ae1ffaf9cb66c8 9c604b851381bfe68e122995b6a2e7e3f16d2438b715e41d967c5b5e503062a9

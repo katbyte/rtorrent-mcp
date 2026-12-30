@@ -136,6 +136,10 @@ func TestEncryptionAndDHTAreSettings(t *testing.T) {
 		{"protocol.encryption", "handshake_allow,stream_allow", "handshake_prefer, stream_require", "handshake_prefer,stream_require"},
 		{"dht.mode", "disable", "off", "off"},
 	} {
+		// an older rTorrent has no command that reads how it encrypts
+		if !offers(t, c.name) && c.name == "protocol.encryption" {
+			continue
+		}
 		if got := settingNow(t, c.name); got != c.was {
 			t.Fatalf("%s = %v, want %s as the test rTorrent's config sets it", c.name, got, c.was)
 		}

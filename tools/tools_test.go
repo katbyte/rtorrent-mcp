@@ -11,7 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The surface is 45 tools: 19 reads, 23 writes and 3 deletes. A tool added, removed or moved between kinds changes this on purpose, and this is where
+// The surface is 48 tools: 21 reads, 23 writes and 4 deletes. A tool added, removed or moved between kinds changes this on purpose, and this is where
 // that is said.
 func TestTheSurfaceIsTheSizeItIsSaidToBe(t *testing.T) {
 	t.Parallel()
@@ -24,8 +24,8 @@ func TestTheSurfaceIsTheSizeItIsSaidToBe(t *testing.T) {
 	for _, ti := range described {
 		counts[ti.Kind]++
 	}
-	if len(described) != 45 || counts["read"] != 19 || counts["write"] != 23 || counts["delete"] != 3 {
-		t.Errorf("surface = %d tools: %v, want 45: 19 reads, 23 writes and 3 deletes", len(described), counts)
+	if len(described) != 48 || counts["read"] != 21 || counts["write"] != 23 || counts["delete"] != 4 {
+		t.Errorf("surface = %d tools: %v, want 48: 21 reads, 23 writes and 4 deletes", len(described), counts)
 	}
 }
 
@@ -34,7 +34,7 @@ func TestASessionReadsUntilItIsToldItMayChangeOrDelete(t *testing.T) {
 	t.Parallel()
 
 	dflt := register(t, Options{})
-	if len(dflt) != 19 || !slices.IsSorted(dflt) {
+	if len(dflt) != 21 || !slices.IsSorted(dflt) {
 		t.Errorf("registered %v with nothing enabled, want every read, sorted", dflt)
 	}
 	for _, name := range EssentialTools {
@@ -82,7 +82,7 @@ func TestEveryToolIsInExactlyOneToolset(t *testing.T) {
 	if names := ToolsetNames(); !slices.Equal(names, slices.Sorted(slices.Values(ToolsetOrder))) {
 		t.Errorf("toolsets %v, want %v", names, ToolsetOrder)
 	}
-	if families := FamilyNames(); strings.Join(families, " ") != "audit command download event file ipfilter label peer ratio schedule server session setting throttle tracker view" {
+	if families := FamilyNames(); strings.Join(families, " ") != "audit command download event file ipfilter label orphan peer ratio schedule server session setting throttle tracker view" {
 		t.Errorf("families %v", families)
 	}
 }

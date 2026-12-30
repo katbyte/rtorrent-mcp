@@ -32,7 +32,7 @@ func TestServerInfoSaysWhatRTorrentThisIs(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = untrusted.Session.Close() })
 	got = untrusted.Call(t, "server_info", nil)
-	if !strings.HasPrefix(acctest.Str(got["version"]), "0.16.") || !strings.Contains(acctest.Str(got["note"]), "does not trust") {
+	if !strings.HasPrefix(acctest.Str(got["version"]), "0.16.") || strings.Contains(acctest.Str(got["note"]), "does not trust") != distrusts(t) {
 		t.Errorf("server_info over SCGI as an untrusted caller = %v, want the version and a note of what it would not say", got)
 	}
 }
@@ -87,8 +87,9 @@ func TestDownloadGetAndFilesShowOneDownload(t *testing.T) {
 	}
 
 	stuck := suite.Call(t, "download_get", map[string]any{"hash": downloads.Stuck.Hash})
-	if trackers := acctest.Rows(t, stuck["trackers"], "trackers"); len(trackers) != 1 || acctest.NumOr0(trackers[0]["failed"]) < 1 || acctest.Str(trackers[0]["message"]) == "" {
-		t.Errorf("download_get's trackers of the download whose tracker is gone = %v, want it failed and why", trackers)
+	// an older rTorrent has no command for what a tracker last said, so there only that it failed is shown
+	if trackers := acctest.Rows(t, stuck["trackers"], "trackers"); len(trackers) != 1 || acctest.NumOr0(trackers[0]["failed"]) < 1 || (acctest.Str(trackers[0]["message"]) == "") == offers(t, "t.error_message") {
+		t.Errorf("download_get's trackers of the download whose tracker is gone = %v, want it failed, and why where rTorrent says", trackers)
 	}
 
 	files := suite.Call(t, "file_list", map[string]any{"hash": downloads.Private.Hash})

@@ -13,9 +13,10 @@ import (
 	"github.com/katbyte/rtorrent-mcp/sdk/rtorrenttest"
 )
 
-// auditMade is a made-up download with every answer the audits read: seeding, its tracker answering, plenty of room, and those in over changed.
+// auditMade is a made-up download with every answer the audits read: seeding, started just now, its tracker answering, plenty of room, and those in
+// over changed.
 func auditMade(n int, name string, over map[string]any) rtorrenttest.Download {
-	fields := map[string]any{"d.hashing_failed": 0, "d.is_meta": 0, "d.free_diskspace": 100 << 30, "d.left_bytes": 0}
+	fields := map[string]any{"d.hashing_failed": 0, "d.is_meta": 0, "d.free_diskspace": 100 << 30, "d.left_bytes": 0, "d.state_changed": time.Now().Unix()}
 	maps.Copy(fields, over)
 	d := made(fmt.Sprintf("%040X", n), name, fields)
 	d.Trackers[0]["t.failed_time_last"] = 0
@@ -42,6 +43,7 @@ func TestAuditDownloadsFindsDownloadsThatCannotGetOn(t *testing.T) {
 	t.Parallel()
 
 	rt, s := standIn(t)
+	rt.Answer("session.path", "")
 	fetching := map[string]any{"d.complete": 0, "d.left_bytes": 1 << 20}
 	with := func(extra map[string]any) map[string]any {
 		out := maps.Clone(fetching)
@@ -111,6 +113,19 @@ func TestAuditTrackersFindsDownloadsTheirTrackersDoNotServe(t *testing.T) {
 		}
 	}
 
+	// an older rTorrent has no command for what a tracker last said: the audit goes by the rest, and asks for it once only
+	rt.Without("t.error_message")
+	from := ran(rt, "t.multicall")
+	for range 2 {
+		got, _ := found(t, s, "audit_trackers", nil)
+		if want := "critical unregistered said; warning trackers_failing down; warning no_tracker private; warning trackers_failing removed; notice no_tracker public"; strings.Join(got, "; ") != want {
+			t.Errorf("audit_trackers on an older rTorrent found\n%s\nwant\n%s", strings.Join(got, "; "), want)
+		}
+	}
+	if n := ran(rt, "t.multicall") - from; n != 21 {
+		t.Errorf("the trackers of 7 downloads were asked %d times over two audits, want 21: once with what rTorrent lacks, then twice without", n)
+	}
+
 	rt.Refuse("t.multicall", rtorrenttest.ErrNotFound)
 	if got, _ := found(t, s, "audit_trackers", nil); len(got) != 0 {
 		t.Errorf("downloads gone before their trackers were read gave %v, want nothing", got)
@@ -147,39 +162,133 @@ func TestAuditSpaceFindsWhereDownloadsWillNotFit(t *testing.T) {
 	}
 }
 
-// audit_all runs every audit, names the one behind each finding, and counts each audit's findings by severity.
+// audit_all runs every audit, names the one behind each finding, and counts each audit's findings by severity. An audit that cannot run is named
+// with why, and hides none of the others; only when none can run is that an error.
 func TestAuditAllRunsEveryAuditAndCountsWhatEachFound(t *testing.T) {
 	t.Parallel()
 
 	rt, s := standIn(t)
 	healthy(rt)
+	shellAnswers(rt, func([]string) string { return "folder\t/data/fine\nfolder\t/data/removed\n\nrc=0" })
 	rt.Add(auditMade(1, "fine", nil))
 	rt.Add(auditMade(2, "removed", map[string]any{"d.message": "Tracker: [Unregistered torrent]", "d.is_active": 0, "d.complete": 0, "d.left_bytes": 1 << 20, "d.free_diskspace": 1 << 19}))
 
 	got, out := found(t, s, "audit_all", nil)
 	want := "critical unregistered removed; critical will_not_fit removed; warning low_space /data/removed; notice paused_part_way removed"
-	if strings.Join(got, "; ") != want || out["critical"] != float64(2) || out["warning"] != float64(1) || out["notice"] != float64(1) || out["checked"] != float64(2) {
+	if strings.Join(got, "; ") != want || out["critical"] != float64(2) || out["warning"] != float64(1) || out["notice"] != float64(1) || out["checked"] != float64(2) || out["failed"] != nil {
 		t.Errorf("audit_all found\n%s\nwant\n%s\n(%v)", strings.Join(got, "; "), want, out)
 	}
 	audits := acctest.Rows(t, out["audits"], "audits")
-	if len(audits) != 6 || audits[0]["audit"] != "audit_downloads" || audits[5]["audit"] != "audit_settings" || audits[0]["notice"] != float64(1) || audits[1]["critical"] != float64(1) || audits[2]["warning"] != float64(1) || audits[2]["critical"] != float64(1) {
+	if len(audits) != 8 || audits[0]["audit"] != "audit_downloads" || audits[5]["audit"] != "audit_orphans" || audits[7]["audit"] != "audit_settings" || audits[0]["notice"] != float64(1) || audits[1]["critical"] != float64(1) || audits[2]["warning"] != float64(1) || audits[2]["critical"] != float64(1) || audits[5]["checked"] != float64(2) {
 		t.Errorf("audit_all counted %v", audits)
 	}
 	if f := acctest.Rows(t, out["findings"], "findings"); f[0]["audit"] != "audit_trackers" || f[0]["hash"] != fmt.Sprintf("%040X", 2) {
 		t.Errorf("the gravest finding is %v", f[0])
 	}
 
+	// one audit that cannot run is named, and the rest answer as they did
+	rt.Refuse("t.multicall", &rtorrenttest.Fault{Code: -500, Message: "busy"})
+	got, out = found(t, s, "audit_all", nil)
+	audits = acctest.Rows(t, out["audits"], "audits")
+	if failed := acctest.Strs(t, out["failed"], "failed"); strings.Join(failed, " ") != "audit_trackers" || !strings.Contains(acctest.Str(audits[1]["error"]), "busy") || audits[0]["error"] != nil {
+		t.Errorf("audit_all with one audit that cannot run says %v failed (%v)", failed, audits)
+	}
+	if want := "critical will_not_fit removed; warning low_space /data/removed; notice paused_part_way removed"; strings.Join(got, "; ") != want || out["critical"] != float64(1) {
+		t.Errorf("audit_all with one audit that cannot run found\n%s\nwant\n%s", strings.Join(got, "; "), want)
+	}
+
 	rt.Refuse("d.multicall2", &rtorrenttest.Fault{Code: -500, Message: "busy"})
-	for _, tool := range []string{"audit_all", "audit_downloads", "audit_trackers", "audit_space", "audit_seeding", "audit_paths"} {
+	for _, tool := range []string{"audit_downloads", "audit_trackers", "audit_space", "audit_seeding", "audit_paths", "audit_orphans", "audit_duplicates"} {
 		if msg := s.CallErr(t, tool, nil); !strings.Contains(msg, "busy") {
 			t.Errorf("%s with downloads that could not be listed = %q", tool, msg)
 		}
+	}
+	_, out = found(t, s, "audit_all", nil)
+	if failed := acctest.Strs(t, out["failed"], "failed"); len(failed) != 7 || len(acctest.Rows(t, out["findings"], "findings")) != 0 {
+		t.Errorf("audit_all with downloads that could not be listed says %v failed (%v)", failed, out)
+	}
+	rt.Refuse("session.path", &rtorrenttest.Fault{Code: -500, Message: "busy"})
+	if msg := s.CallErr(t, "audit_all", nil); !strings.Contains(msg, "audit_settings: ") || !strings.Contains(msg, "busy") {
+		t.Errorf("audit_all with no audit that can run = %q", msg)
+	}
+}
+
+// audit_downloads finds a download started long ago with nothing coming in, saying for how long and why, and a magnet link whose torrent never
+// came, by the name its link gives; stuck_days moves how long is long.
+func TestAuditDownloadsFindsWhatHasBeenStuckForLong(t *testing.T) {
+	t.Parallel()
+
+	rt, s := standIn(t)
+	runsShell(t, rt)
+	session := t.TempDir()
+	rt.Answer("session.path", session)
+	longAgoSec := time.Now().Add(-30*24*time.Hour - time.Hour).Unix()
+	part := func(extra map[string]any) map[string]any {
+		out := map[string]any{"d.complete": 0, "d.left_bytes": 3 << 18, "d.completed_bytes": 1 << 18, "d.state_changed": longAgoSec}
+		maps.Copy(out, extra)
+
+		return out
+	}
+	magnet := func(n int, since int64) rtorrenttest.Download {
+		hash := fmt.Sprintf("%040X", n)
+
+		return auditMade(n, hash+".meta", part(map[string]any{"d.is_meta": 1, "d.size_bytes": 1, "d.completed_bytes": 0, "d.peers_connected": 0, "d.state_changed": since}))
+	}
+	magnetFile(t, session, fmt.Sprintf("%040X", 6), "magnet:?xt=urn:btih:6&dn=A.Show.S01E02.720p")
+	for _, d := range []rtorrenttest.Download{
+		auditMade(1, "alone", part(map[string]any{"d.peers_connected": 0})),
+		auditMade(2, "partial", part(map[string]any{"d.peers_complete": 0})),
+		auditMade(3, "seeded", part(nil)),
+		auditMade(4, "coming in", part(map[string]any{"d.down.rate": 4096})),
+		auditMade(5, "started long ago", part(map[string]any{"d.state_changed": 0, "d.timestamp.started": longAgoSec})),
+		magnet(6, longAgoSec),
+		magnet(7, longAgoSec),
+		magnet(8, time.Now().Unix()),
+		// a magnet link's times are moved when rTorrent restarts, all but when it was first started; and one with peers has no torrent all the same
+		auditMade(10, fmt.Sprintf("%040X", 10)+".meta", part(map[string]any{"d.is_meta": 1, "d.size_bytes": 1, "d.completed_bytes": 0, "d.state_changed": time.Now().Unix(), "d.load_date": time.Now().Unix(), "d.timestamp.started": longAgoSec})),
+		auditMade(11, fmt.Sprintf("%040X", 11)+".meta", part(map[string]any{"d.is_meta": 1, "d.size_bytes": 1, "d.completed_bytes": 0, "d.state_changed": time.Now().Unix()})),
+		auditMade(9, "never begun", map[string]any{"d.state": 0, "d.complete": 0, "d.left_bytes": 1 << 20, "d.completed_bytes": 0}),
+	} {
+		rt.Add(d)
+	}
+
+	got, out := found(t, s, "audit_downloads", nil)
+	want := "warning magnet_stuck " + fmt.Sprintf("%040X", 7) + ".meta; warning nothing_to_fetch_from " + fmt.Sprintf("%040X", 8) + ".meta; warning magnet_stuck " + fmt.Sprintf("%040X", 10) + ".meta; warning magnet_stuck A.Show.S01E02.720p; warning stuck_part_way alone; warning stuck_part_way partial; warning stuck_part_way seeded; warning stuck_part_way started long ago; notice magnet_waiting " + fmt.Sprintf("%040X", 11) + ".meta; notice stopped_part_way never begun"
+	if strings.Join(got, "; ") != want {
+		t.Errorf("audit_downloads found\n%s\nwant\n%s", strings.Join(got, "; "), want)
+	}
+	for name, said := range map[string]string{
+		"alone":                           "has been started for 30 days, since 20",
+		"partial":                         "with 25% of it here and nothing coming in, and none of the 2 peers connected has all of it",
+		"seeded":                          "though 2 peers are connected. It may never finish: add another copy of it that has peers first, then download_remove",
+		"A.Show.S01E02.720p":              `has not come in 30 days, since 20`,
+		fmt.Sprintf("%040X", 7) + ".meta": "its link gives it no name to search for",
+		"never begun":                     "is stopped with none of it fetched yet",
+	} {
+		for _, f := range acctest.Rows(t, out["findings"], "findings") {
+			if f["name"] == name && !strings.Contains(acctest.Str(f["detail"]), said) {
+				t.Errorf("%s is said as %q, want it to say %q", name, f["detail"], said)
+			}
+		}
+	}
+	for _, f := range acctest.Rows(t, out["findings"], "findings") {
+		if f["name"] == "A.Show.S01E02.720p" && !strings.Contains(acctest.Str(f["detail"]), `search for "A.Show.S01E02.720p" where you find torrents`) {
+			t.Errorf("a magnet with a name is said as %q", f["detail"])
+		}
+	}
+
+	got, _ = found(t, s, "audit_downloads", map[string]any{"stuck_days": 60})
+	if strings.Contains(strings.Join(got, "; "), "stuck") || !strings.Contains(strings.Join(got, "; "), "warning nothing_to_fetch_from alone") || !strings.Contains(strings.Join(got, "; "), "notice no_whole_copy partial") {
+		t.Errorf("audit_downloads with 60 days before a download is stuck found %v", got)
+	}
+	if msg := s.CallErr(t, "audit_downloads", map[string]any{"stuck_days": -1}); !strings.Contains(msg, "stuck_days is -1") {
+		t.Errorf("stuck_days below none = %q", msg)
 	}
 }
 
 // healthy has the stand-in answer the settings audit_settings reads as a seedbox sets them, with nothing to find.
 func healthy(rt *rtorrenttest.Server) {
-	for name, v := range map[string]any{"session.path": "/session/", "session.on_completion": 1, "directory.default": "/data", "pieces.hash.on_completion": 1} {
+	for name, v := range map[string]any{"session.path": "/session/", "session.on_completion": 1, "directory.default": "/data", "pieces.hash.on_completion": 1, "method.get": map[string]any{}} {
 		rt.Answer(name, v)
 	}
 }

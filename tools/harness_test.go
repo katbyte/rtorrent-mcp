@@ -2,6 +2,8 @@ package tools
 
 import (
 	"context"
+	"fmt"
+	"os/exec"
 	"testing"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
@@ -96,4 +98,37 @@ func register(t *testing.T, opts Options) []string {
 	}
 
 	return names
+}
+
+// runsShell has the stand-in run what a tool gives sh for real, on this machine, as rTorrent runs it on its own: a test keeps what the script reads
+// in a folder of its own.
+func runsShell(t *testing.T, rt *rtorrenttest.Server) {
+	t.Helper()
+
+	rt.Handle("execute.capture_nothrow", func(params []any) (any, error) { return ranShell(t, params), nil })
+}
+
+// ranShell runs what a tool gave sh, and answers what it printed.
+func ranShell(t *testing.T, params []any) string {
+	t.Helper()
+
+	args := make([]string, 0, len(params))
+	for _, p := range params[1:] {
+		args = append(args, fmt.Sprint(p))
+	}
+	out, _ := exec.CommandContext(t.Context(), args[0], args[1:]...).CombinedOutput() //nolint:gosec // G204: the tools' own scripts, on a test's own folder
+
+	return string(out)
+}
+
+// ran is how many times the stand-in was sent a command.
+func ran(rt *rtorrenttest.Server, method string) int {
+	n := 0
+	for _, c := range rt.Calls() {
+		if c.Method == method {
+			n++
+		}
+	}
+
+	return n
 }

@@ -11,6 +11,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
@@ -57,11 +59,11 @@ var Toolsets = map[string][]string{
 	},
 	// what is wrong, found by code and reported, never put right
 	"audit": {
-		"audit_all", "audit_downloads", "audit_trackers", "audit_space", "audit_seeding", "audit_paths", "audit_settings",
+		"audit_all", "audit_downloads", "audit_trackers", "audit_space", "audit_seeding", "audit_paths", "audit_orphans", "audit_duplicates", "audit_settings",
 	},
-	// downloads added, started, stopped, checked, changed, moved and removed, and which of their files are fetched
+	// downloads added, started, stopped, checked, changed, moved and removed, which of their files are fetched, and data no download owns deleted
 	"downloads": {
-		"download_add", "download_start", "download_stop", "download_pause", "download_resume", "download_check", "download_edit", "download_move", "download_remove", "file_edit",
+		"download_add", "download_start", "download_stop", "download_pause", "download_resume", "download_check", "download_edit", "download_move", "download_remove", "orphan_remove", "file_edit",
 	},
 	// the trackers and peers of the downloads, and the addresses rTorrent takes peers from
 	"trackers": {
@@ -106,6 +108,11 @@ type registry struct {
 	tools *mcpregistry.Registry
 	// errorLog is where a handler's panic is logged; nil is the process's log
 	errorLog func(format string, args ...any)
+
+	// noTrackerMessage is set once this rTorrent is found to have no command for what a tracker last said, so it is asked for only once
+	noTrackerMessage atomic.Bool
+	// magnets are the names magnet links gave the downloads whose torrents had not come, by hash, kept so each link is read once
+	magnets sync.Map
 }
 
 // toolHints are what a write tool tells a client about itself beyond its kind: additive when it only ever adds, idempotent when calling it again
@@ -233,6 +240,7 @@ func queueTools(r *registry) {
 	registerFileTools(r)
 	registerLabelTools(r)
 	registerAuditTools(r)
+	registerOrphanTools(r)
 	registerDownloadWriteTools(r)
 	registerTrackerTools(r)
 	registerTrackerListTool(r)
