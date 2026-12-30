@@ -16,7 +16,8 @@ import (
 // auditMade is a made-up download with every answer the audits read: seeding, started just now, its tracker answering, plenty of room, and those in
 // over changed.
 func auditMade(n int, name string, over map[string]any) rtorrenttest.Download {
-	fields := map[string]any{"d.hashing_failed": 0, "d.is_meta": 0, "d.free_diskspace": 100 << 30, "d.left_bytes": 0, "d.state_changed": time.Now().Unix()}
+	nowSeconds := time.Now().Unix()
+	fields := map[string]any{"d.hashing_failed": 0, "d.is_meta": 0, "d.free_diskspace": 100 << 30, "d.left_bytes": 0, "d.state_changed": nowSeconds, "d.load_date": nowSeconds, "d.timestamp.started": nowSeconds}
 	maps.Copy(fields, over)
 	d := made(fmt.Sprintf("%040X", n), name, fields)
 	d.Trackers[0]["t.failed_time_last"] = 0
