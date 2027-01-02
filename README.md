@@ -14,6 +14,13 @@ An [MCP](https://modelcontextprotocol.io) server, CLI and Go SDK for looking aft
 
 Take a binary from [the releases](https://github.com/katbyte/rtorrent-mcp/releases), run the image `ghcr.io/katbyte/rtorrent-mcp`, or build it with `make install`. It is built for rTorrent 0.16.31, and tested against 0.16.28 and 0.16.5 as well.
 
+Every release is signed with cosign and carries a record of how it was built. To check a download, or the image:
+
+```bash
+gh attestation verify rtorrent-mcp_*_linux_amd64.tar.gz --repo katbyte/rtorrent-mcp
+gh attestation verify oci://ghcr.io/katbyte/rtorrent-mcp:latest --repo katbyte/rtorrent-mcp
+```
+
 ## Quick start
 
 Point it at the web server in front of rTorrent, as ruTorrent and Flood reach it, or at rTorrent's own SCGI port or socket. [Connecting](docs/connecting.md) has the ways in.

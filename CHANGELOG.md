@@ -12,3 +12,4 @@
 - **A Go SDK for every command.** A typed method for each, read from rTorrent's own source, and a stand-in rTorrent for tests.
 - **Older rTorrent works too.** Tested against 0.16.28 and 0.16.5 as well as 0.16.31.
 - **Any way in.** A web server in front with a login, rTorrent's own SCGI port, or its socket.
+- **Signed releases**, each with a record of how it was built. `gh attestation verify` checks a download.
